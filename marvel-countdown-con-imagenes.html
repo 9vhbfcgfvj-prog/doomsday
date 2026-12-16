@@ -151,6 +151,20 @@ if(d.q&&d.q!='t'){q[d.q]=t.value;$('#list').innerHTML=list()}
 if(d.img&&t.files[0]){const im=new Image(),u=URL.createObjectURL(t.files[0]);im.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=360;const s=Math.max(240/im.width,360/im.height);c.getContext('2d').drawImage(im,(240-im.width*s)/2,(360-im.height*s)/2,im.width*s,im.height*s);D.img[d.img]=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);save();render()};im.onerror=()=>toast('No se pudo leer esa imagen');im.src=u}});
 const left=()=>Math.max(0,new Date(D.tg+'T00:00:00')-Date.now());
 function tick(){const s=Math.floor(left()/1000);$('#cd').innerHTML=[[s/86400,'días'],[s/3600%24,'horas'],[s/60%60,'minutos'],[s%60,'segundos']].map(([v,l])=>`<div><b>${String(Math.floor(v)).padStart(2,'0')}</b>${l}</div>`).join('')}
+const XM=`X-Men|2000|104
+X2|2003|134
+X-Men: The Last Stand|2006|104
+X-Men Origins: Wolverine|2009|107
+X-Men: First Class|2011|132
+The Wolverine|2013|126
+X-Men: Days of Future Past|2014|132
+Deadpool|2016|108
+X-Men: Apocalypse|2016|144
+Logan|2017|137
+Deadpool 2|2018|119
+Dark Phoenix|2019|113
+The New Mutants|2020|94`.split('\n').map((l,i)=>{const[n,y,m]=l.split('|');return{id:'x'+i,n,y:+y,m:+m}});
+F.find=fn=>[...F,...XM].find(fn); // la misión también encuentra X-Men
 $('#tg').value=D.tg;tick();setInterval(tick,1000);render();
 </script><style>.po{overflow:hidden}header.has,.ban.has{background-size:cover;background-position:center}.art{display:block;width:calc(100% + 24px);margin:-12px -12px 10px;aspect-ratio:2/3;object-fit:cover}#cfg{max-width:1150px;margin:auto;padding:0 14px 50px}#cfg input,#cfg textarea{width:100%;margin:6px 0}</style>
 <section id="cfg"><h3>Imágenes (TMDB)</h3><input id="key" type="password" placeholder="Pega tu API key o token de TMDB"><button id="load">Cargar imágenes</button><p id="msg" class="m" role="status"></p>
@@ -258,19 +272,7 @@ nav button{letter-spacing:.06em}
 .road small{font-family:Inter,system-ui,sans-serif;font-weight:500}
 </style>
 <script>
-(()=>{const X=`X-Men|2000|104
-X2|2003|134
-X-Men: The Last Stand|2006|104
-X-Men Origins: Wolverine|2009|107
-X-Men: First Class|2011|132
-The Wolverine|2013|126
-X-Men: Days of Future Past|2014|132
-Deadpool|2016|108
-X-Men: Apocalypse|2016|144
-Logan|2017|137
-Deadpool 2|2018|119
-Dark Phoenix|2019|113
-The New Mutants|2020|94`.split('\n').map((l,i)=>{const[n,y,m]=l.split('|');return{id:'x'+i,n,y:+y,m}});
+(()=>{const X=XM;
 let busy=false;
 async function posters(){let k='';try{k=localStorage.getItem('doomsday-tmdb')||''}catch(e){}
 D.tm=D.tm||{};const miss=X.filter(f=>!D.tm[f.id]);if(!k||busy||!miss.length)return;busy=true;let got=0;
@@ -278,7 +280,50 @@ for(const f of miss){try{const tok=k.startsWith('eyJ'),q=new URLSearchParams({qu
 const r=await fetch('https://api.themoviedb.org/3/search/movie?'+q,tok?{headers:{Authorization:'Bearer '+k}}:{}),l=(await r.json()).results||[],x=l.find(x=>x.title==f.n)||l[0];
 if(x&&x.poster_path){D.tm[f.id]={p:x.poster_path,b:x.backdrop_path};got++}}catch(e){break}}
 if(got){save();if(tab=='X-Men')render()}busy=false}
-V['X-Men']=()=>{posters();const n=X.filter(seen).length;return`<h3>Saga X-Men</h3><p class="m">${n} de ${X.length} vistas. Se cuentan aparte del MCU. Deadpool & Wolverine está en Películas.</p>${bar(n,X.length)}<div class="grid">${X.map(f=>`<article class="c ${seen(f)?'v':''}" id="c${f.id}"><div class="po b" style="--h:45">${f.n}</div><b>${f.n}</b><div class="m">${f.y}, ${f.m} min</div><div class="row"><select data-st="${f.id}" aria-label="Estado">${opts(ST.map((t,i)=>[i,t]),D.st[f.id]||0)}</select>${btn('see',f.id,seen(f)?'✓ Vista':'Marcar vista',seen(f))}</div></article>`).join('')}</div>`};
+V['X-Men']=()=>{posters();const n=X.filter(seen).length;return`<h3>Saga X-Men</h3><p class="m">${n} de ${X.length} vistas. Se cuentan aparte del MCU. Deadpool & Wolverine está en Películas.</p>${bar(n,X.length)}<div class="grid">${X.map(f=>`<article class="c ${seen(f)?'v':''}" id="c${f.id}"><div class="po b" style="--h:45">${f.n}</div><b>${f.n}</b><div class="m">${f.y}, ${f.m} min</div><div class="row"><select data-st="${f.id}" aria-label="Estado">${opts(ST.map((t,i)=>[i,t]),D.st[f.id]||0)}</select>${btn('see',f.id,seen(f)?'✓ Vista':'Marcar vista',seen(f))}${btn('add',f.id,'+ Misión')}</div></article>`).join('')}</div>`};
+render()})();
+</script>
+<style>
+.cut{display:block;filter:drop-shadow(0 0 2px #fff9) drop-shadow(0 14px 18px #000);transform:rotate(var(--a))}.cut img{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;clip-path:polygon(4% 3%,35% 0,62% 4%,97% 1%,94% 30%,100% 58%,95% 98%,66% 95%,38% 100%,2% 96%,6% 64%,0 34%)}
+header>.side{position:absolute;top:14%;width:clamp(70px,15vw,170px);animation:float 7s ease-in-out infinite}@keyframes float{50%{translate:0 -10px}}
+@media(max-width:700px){header>.side{top:8px;width:62px;opacity:.8}}
+body:not([data-tab=Inicio]) header>.side{display:none}
+.hex{margin:36px 0;padding:24px 16px;border:1px solid #e0304a;border-radius:4px;background:radial-gradient(circle at 50% 100%,#c41239aa,transparent 65%),#16040a;box-shadow:0 0 45px #c4123955;text-align:center}.hex h3{margin:0;font-size:clamp(30px,6vw,56px);color:#ff8b9b;text-shadow:0 0 24px #e0304a}
+.hex .fan{display:flex;justify-content:center;padding:20px 0}.hex .cut{width:24%;max-width:190px;margin:0 -1%}
+</style>
+<script>
+(()=>{const pic=(id,a,cls='')=>D.tm?.[id]?.p?`<span class="cut ${cls}" style="--a:${a}deg"><img src="https://image.tmdb.org/t/p/w342${D.tm[id].p}" alt="" onerror="this.parentNode.remove()"></span>`:'';
+const prev=V.Inicio;
+V.Inicio=()=>prev()+`<section class="hex"><h3>Scarlet Witch</h3><p>Wanda Maximoff: del caos a la leyenda.</p><div class="fan">${pic('s0',-8)+pic('f27',-2)+pic('s16',3)+pic('s10',8)}</div>${btn('char','W','Ver las películas de Wanda')}</section>`;
+function sides(){document.querySelectorAll('header>.side').forEach(e=>e.remove());$('header').insertAdjacentHTML('beforeend',pic('doom',7,'side'));const s=document.querySelectorAll('header>.side');s.forEach(e=>{const i=e.querySelector('img').src;e.style[D.tm.s0?.p&&i.endsWith(D.tm.s0.p)?'left':'right']='3%'})}
+new MutationObserver(sides).observe($('#app'),{childList:true});render()})();
+</script>
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.stats div,.box{background:var(--p);border:1px solid var(--l);border-radius:8px;padding:14px}.stats b{display:block;font:700 30px Cinzel,serif}
+.box{margin:12px 0}.box .row+.row{margin-top:10px}#pick{flex:1;min-width:0}
+.mrow{display:grid;grid-template-columns:52px 64px 1fr;gap:12px;align-items:start;background:var(--p);border:1px solid var(--l);border-radius:8px;padding:12px;margin:10px 0}.mrow.v{border-color:var(--d);opacity:.7}
+.mrow .chk{width:52px;height:52px;border-radius:50%;padding:0;font-size:22px}.mrow img,.mrow .ph{width:64px;aspect-ratio:2/3;object-fit:cover;border-radius:4px;background:#17503a}.mrow strong{display:block;font-size:18px;line-height:1.3}.mrow .row{margin-top:8px}.mrow summary{cursor:pointer;padding:10px 0 0;color:var(--g)}
+</style>
+<script>
+(()=>{let flt='all',per=2,sure=false;
+const isDone=x=>x.re?x.done:seen(F.find(f=>f.id==x.id)),iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const mb=(m,id,t,on)=>`<button data-m="${m}" data-id="${id}" class="${on?'on':''}">${t}</button>`;
+V['Misión']=()=>{const P=D.plan,n=P.filter(isDone).length,min=P.filter(x=>!isDone(x)).reduce((s,x)=>s+F.find(f=>f.id==x.id).m,0),days=Math.ceil(left()/864e5);
+const rows=P.map((x,i)=>{const f=F.find(f=>f.id==x.id),d=isDone(x);if(flt=='todo'&&d||flt=='done'&&!d)return'';const src=D.img[f.id]||(D.tm?.[f.id]?.p?'https://image.tmdb.org/t/p/w185'+D.tm[f.id].p:'');
+return`<div class="mrow ${d?'v':''}"><button class="chk ${d?'on':''}" data-a="done" data-id="${i}" aria-label="Completar">${d?'✓':i+1}</button>${src?`<img src="${src}" alt="">`:'<span class="ph"></span>'}<div><strong>${f.n}</strong><span class="m">${f.y}, ${f.m?f.m+' min':'duración sin confirmar'}${x.re?', repetición':''}</span><div class="row"><input type="date" data-date="${i}" value="${x.date||''}" aria-label="Fecha">${flt=='all'?mb('top',i,'Poner primera')+btn('up',i,'↑')+btn('down',i,'↓'):''}${btn('del',i,'Quitar')}</div><details data-k="n${f.id}" ${open['n'+f.id]?'open':''}><summary>${x.note?'Ver mi nota':'Añadir nota'}</summary><textarea data-note="${i}">${esc(x.note||'')}</textarea></details></div></div>`}).join('');
+return`<h3>Mi misión</h3><div class="stats"><div><b>${n}/${P.length}</b>completadas</div><div><b>${(min/60).toFixed(1)} h</b>por ver</div><div><b>${days}</b>días restantes</div><div><b>${days?(min/60/days).toFixed(1):'0'} h</b>por día</div></div>${bar(n,P.length)}
+<div class="box"><div class="row"><select id="pick" aria-label="Película">${opts([...F,...XM].map(f=>[f.id,f.n]))}</select>${btn('pick','','Añadir')}</div><div class="row">${btn('essential','','+ Ruta esencial')}${mb('pre','w','+ Wanda')}${mb('pre','a','+ Avengers')}${mb('pre','p','+ Todo lo pendiente del MCU')}${mb('pre','x','+ X-Men')}</div>
+<div class="row"><select id="per" aria-label="Por día">${opts([1,2,3,4].map(v=>[v,v+' por día']),per)}</select>${mb('auto','','Repartir fechas desde hoy')}${btn('sort','','Ordenar por fecha')}${mb('clear','',sure?'Toca otra vez para confirmar':'Quitar completadas')}</div></div>
+<div class="row">${[['all','Todas'],['todo','Pendientes'],['done','Completadas']].map(([k,t])=>mb('flt',k,t,flt==k)).join('')}</div>${rows||'<p>No hay nada en esta vista. Añade películas arriba.</p>'}`};
+document.addEventListener('change',e=>{if(e.target.id=='per')per=+e.target.value});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const{m,id}=b.dataset;
+if(m!='clear')sure=false;
+if(m=='flt')flt=id;
+if(m=='top')D.plan.unshift(...D.plan.splice(+id,1));
+if(m=='pre'){(id=='x'?XM:F.filter(f=>id=='w'?f.c.includes('W'):id=='a'?f.n.includes('Avengers'):!seen(f))).filter(f=>!D.plan.some(x=>x.id==f.id)).forEach(f=>D.plan.push({id:f.id,re:seen(f)}));toast('Misión actualizada')}
+if(m=='auto'){D.plan.filter(x=>!isDone(x)).forEach((x,i)=>{const d=new Date();d.setDate(d.getDate()+Math.floor(i/per));x.date=iso(d)});toast('Fechas repartidas')}
+if(m=='clear'){if(sure){D.plan=D.plan.filter(x=>!isDone(x));sure=false}else sure=true}
+save();render()});
 render()})();
 </script>
 </body></html>
