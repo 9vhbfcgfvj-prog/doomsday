@@ -257,4 +257,28 @@ nav button{letter-spacing:.06em}
 .road div{font-size:14px;letter-spacing:.04em}
 .road small{font-family:Inter,system-ui,sans-serif;font-weight:500}
 </style>
+<script>
+(()=>{const X=`X-Men|2000|104
+X2|2003|134
+X-Men: The Last Stand|2006|104
+X-Men Origins: Wolverine|2009|107
+X-Men: First Class|2011|132
+The Wolverine|2013|126
+X-Men: Days of Future Past|2014|132
+Deadpool|2016|108
+X-Men: Apocalypse|2016|144
+Logan|2017|137
+Deadpool 2|2018|119
+Dark Phoenix|2019|113
+The New Mutants|2020|94`.split('\n').map((l,i)=>{const[n,y,m]=l.split('|');return{id:'x'+i,n,y:+y,m}});
+let busy=false;
+async function posters(){let k='';try{k=localStorage.getItem('doomsday-tmdb')||''}catch(e){}
+D.tm=D.tm||{};const miss=X.filter(f=>!D.tm[f.id]);if(!k||busy||!miss.length)return;busy=true;let got=0;
+for(const f of miss){try{const tok=k.startsWith('eyJ'),q=new URLSearchParams({query:f.n,year:f.y});if(!tok)q.set('api_key',k);
+const r=await fetch('https://api.themoviedb.org/3/search/movie?'+q,tok?{headers:{Authorization:'Bearer '+k}}:{}),l=(await r.json()).results||[],x=l.find(x=>x.title==f.n)||l[0];
+if(x&&x.poster_path){D.tm[f.id]={p:x.poster_path,b:x.backdrop_path};got++}}catch(e){break}}
+if(got){save();if(tab=='X-Men')render()}busy=false}
+V['X-Men']=()=>{posters();const n=X.filter(seen).length;return`<h3>Saga X-Men</h3><p class="m">${n} de ${X.length} vistas. Se cuentan aparte del MCU. Deadpool & Wolverine está en Películas.</p>${bar(n,X.length)}<div class="grid">${X.map(f=>`<article class="c ${seen(f)?'v':''}" id="c${f.id}"><div class="po b" style="--h:45">${f.n}</div><b>${f.n}</b><div class="m">${f.y}, ${f.m} min</div><div class="row"><select data-st="${f.id}" aria-label="Estado">${opts(ST.map((t,i)=>[i,t]),D.st[f.id]||0)}</select>${btn('see',f.id,seen(f)?'✓ Vista':'Marcar vista',seen(f))}</div></article>`).join('')}</div>`};
+render()})();
+</script>
 </body></html>
