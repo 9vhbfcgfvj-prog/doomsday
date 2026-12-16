@@ -1,0 +1,260 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Marvel Countdown: Road to Doomsday</title>
+<meta name="claude:search" content="Rastreador personal del MCU con cuenta regresiva a Avengers: Doomsday. Permite marcar películas, series y episodios, planear un maratón con notas y ver logros. Estética oscura y cinematográfica.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090a0d;--p:#15171d;--l:#2b2f3a;--t:#e8eaf0;--m:#9aa0ae;--r:#d2202f;--g:#d6b25e;--d:#2f8f63;color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:16px/1.45 Barlow,system-ui,sans-serif}
+h1,h2,h3,.b{font-family:'Bebas Neue',Impact,sans-serif;letter-spacing:.04em;font-weight:400;margin:0;line-height:1}
+header{text-align:center;padding:56px 16px 36px;background:radial-gradient(ellipse at 50% 115%,#1f6b45aa,transparent 60%),radial-gradient(circle at 10% 0,#d2202f55,transparent 45%),linear-gradient(#14161d,var(--bg))}
+h1{font-size:clamp(48px,11vw,128px);background:linear-gradient(#fff,#8b91a0);-webkit-background-clip:text;color:transparent}
+header h2{color:var(--g);font-size:clamp(22px,4vw,36px)}
+#cd{display:flex;justify-content:center;gap:10px;margin:24px 0 12px}#cd div{background:#0009;border:1px solid var(--l);border-top:3px solid var(--r);border-radius:8px;padding:10px 4px;width:88px;color:var(--m);font-size:13px}#cd b{display:block;font:48px/1 'Bebas Neue',Impact;color:var(--t)}
+nav{position:sticky;top:env(safe-area-inset-top,0);z-index:5;background:#090a0df2;display:flex;gap:6px;overflow-x:auto;padding:10px;border-bottom:1px solid var(--l)}
+button,select,input,textarea{font:inherit;color:var(--t);background:var(--p);border:1px solid var(--l);border-radius:8px;padding:9px 12px;min-height:42px}
+button{cursor:pointer;white-space:nowrap}button.on{background:var(--r);border-color:var(--r)}
+main{max-width:1150px;margin:auto;padding:20px 14px 60px}h3{font-size:30px;margin:24px 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.c{background:var(--p);border:1px solid var(--l);border-radius:12px;overflow:hidden;padding:12px}.c.v{border-color:var(--d)}
+.po{margin:-12px -12px 10px;aspect-ratio:2/3;display:flex;align-items:flex-end;padding:14px;font-size:34px;background:linear-gradient(transparent 40%,#000d),linear-gradient(150deg,hsl(var(--h) 55% 32%),#0b0c10 75%);background-size:cover;background-position:center;text-shadow:0 2px 12px #000}
+.c select,.c .row button{flex:1}.m{color:var(--m);font-size:14px}
+.bar{height:10px;background:var(--l);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--r),var(--g));transition:width .6s}
+.big{font:52px/1 'Bebas Neue',Impact}
+.ban{padding:22px;border-radius:12px;margin:28px 0 12px;background:linear-gradient(110deg,hsl(var(--h) 60% 24%),var(--p))}
+textarea{width:100%;margin-top:8px}
+#fx{position:fixed;left:50%;bottom:30px;transform:translate(-50%,200px);background:var(--g);color:#000;padding:14px 22px;border-radius:40px;font-weight:600;transition:transform .4s;z-index:9;text-align:center}#fx.show{transform:translate(-50%,0)}
+.pop{animation:p .6s}@keyframes p{40%{transform:scale(1.04);box-shadow:0 0 36px var(--g)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><h1>MARVEL COUNTDOWN</h1><h2>THE ROAD TO DOOMSDAY</h2><div id="cd"></div><p>Every story leads to this moment.</p>
+<select id="tg" aria-label="Fecha objetivo"><option value="2026-12-21">Mi fecha: 21 de diciembre</option><option value="2026-12-18">Estreno EE. UU.: 18 de diciembre</option><option value="2026-12-17">Estreno España: 17 de diciembre</option></select></header>
+<nav id="nav"></nav><main id="app"></main><div id="fx" role="status"></div>
+<script>
+// título|año|minutos|fase|orden cronológico|personajes|descripción
+const F=`Iron Man|2008|126|1|3|I|Tony Stark construye su primera armadura.
+The Incredible Hulk|2008|112|1|5|H|Bruce Banner huye mientras busca una cura.
+Iron Man 2|2010|124|1|4|IN|Stark enfrenta su legado y a nuevos rivales.
+Thor|2011|115|1|6|TL|El dios del trueno es desterrado a la Tierra.
+Captain America: The First Avenger|2011|124|1|1|C|Steve Rogers se convierte en soldado y símbolo.
+The Avengers|2012|143|1|7|ITCLHN|El equipo se une contra Loki.
+Iron Man 3|2013|130|2|9|I|Tony lucha contra el Mandarín y sus propios miedos.
+Thor: The Dark World|2013|112|2|8|TL|Thor y Loki se alían contra los elfos oscuros.
+Captain America: The Winter Soldier|2014|136|2|10|CNW|Una conspiración corroe S.H.I.E.L.D.
+Guardians of the Galaxy|2014|121|2|11||Un grupo de forajidos protege una Gema.
+Avengers: Age of Ultron|2015|141|2|13|ITCHNWV|Ultrón amenaza al mundo; nace Vision.
+Ant-Man|2015|117|2|14||Scott Lang da el golpe más pequeño.
+Captain America: Civil War|2016|147|3|15|CINWVPB|Los Avengers se dividen.
+Doctor Strange|2016|115|3|19|S|Un cirujano descubre las artes místicas.
+Guardians of the Galaxy Vol. 2|2017|136|3|12||Peter Quill conoce a su padre.
+Spider-Man: Homecoming|2017|133|3|18|PIC|Peter intenta demostrar que es un héroe.
+Thor: Ragnarok|2017|130|3|20|TLHS|Asgard se enfrenta a Hela.
+Black Panther|2018|134|3|17|B|T'Challa reclama el trono de Wakanda.
+Avengers: Infinity War|2018|149|3|22|ITCLHNWVPSB|Thanos reúne las Gemas del Infinito.
+Ant-Man and the Wasp|2018|118|3|21||Rescate en el Reino Cuántico.
+Captain Marvel|2019|123|3|2||Carol Danvers recupera su pasado.
+Avengers: Endgame|2019|181|3|23|ITCLHNWPSB|La última batalla contra Thanos.
+Spider-Man: Far From Home|2019|129|3|24|P|Vacaciones europeas tras la pérdida de Tony.
+Black Widow|2021|134|4|16|N|Natasha vuelve con su familia.
+Shang-Chi and the Legend of the Ten Rings|2021|132|4|25||Shang-Chi enfrenta a su padre.
+Eternals|2021|156|4|26||Seres inmortales salen de las sombras.
+Spider-Man: No Way Home|2021|148|4|27|PS|El multiverso se abre sobre Peter.
+Doctor Strange in the Multiverse of Madness|2022|126|4|28|SW|Strange y Wanda chocan en el multiverso.
+Thor: Love and Thunder|2022|119|4|30|T|Thor contra el Carnicero de Dioses.
+Black Panther: Wakanda Forever|2022|161|4|29|B|Wakanda llora a su rey y enfrenta a Namor.
+Ant-Man and the Wasp: Quantumania|2023|124|5|31||Kang espera en el Reino Cuántico.
+Guardians of the Galaxy Vol. 3|2023|150|5|32||La despedida de los Guardianes por Rocket.
+The Marvels|2023|105|5|33||Tres heroínas quedan entrelazadas.
+Deadpool & Wolverine|2024|128|5|34||Un viaje caótico contra la TVA.
+Captain America: Brave New World|2025|118|5|35|C|Sam Wilson ante una crisis internacional.
+Thunderbolts*|2025|127|5|36||Un equipo de antihéroes improbables.
+The Fantastic Four: First Steps|2025|114|6|38|D|La primera familia, en una Tierra retrofuturista.
+Spider-Man: Brand New Day|2026|0|6|37|PH|Peter protege Nueva York en soledad.`.split('\n').map((x,i)=>{const[n,y,m,p,o,c,d]=x.split('|');return{id:'f'+i,n,y:+y,m:+m,p:+p,o:+o,c,d}});
+// serie|año|episodios por temporada
+const S=`WandaVision|2021|9
+The Falcon and the Winter Soldier|2021|6
+Loki|2021|6,6
+What If…?|2021|9,9,8
+Hawkeye|2021|6
+Moon Knight|2022|6
+Ms. Marvel|2022|6
+She-Hulk: Attorney at Law|2022|9
+Secret Invasion|2023|6
+Echo|2024|5
+Agatha All Along|2024|9
+Daredevil: Born Again|2025|9,8
+Ironheart|2025|6
+Eyes of Wakanda|2025|4
+Marvel Zombies|2025|4
+Wonder Man|2026|8
+VisionQuest|2026|8`.split('\n').map((x,i)=>{const[n,y,e]=x.split('|');return{id:'s'+i,n,y,e:e.split(',').map(Number)}});
+const CH={W:['Wanda Maximoff / Scarlet Witch','WandaVision, Agatha All Along (ecos de su legado), VisionQuest'],S:['Doctor Strange','What If…?'],L:['Loki','Loki, What If…?'],T:['Thor','What If…?'],I:['Iron Man','What If…?'],C:['Captain America','The Falcon and the Winter Soldier'],P:['Spider-Man',''],V:['Vision','WandaVision, VisionQuest'],D:['Doctor Doom','Próximo gran duelo: Avengers: Doomsday'],N:['Black Widow',''],H:['Hulk','She-Hulk'],B:['Black Panther','Eyes of Wakanda']};
+const ST=['Por ver','Viendo','Vista','Volver a ver'],KEY='doomsday-v1';
+let D={st:{},ep:{},fav:{},img:{},plan:[],tg:'2026-12-21'},ok=true;
+try{Object.assign(D,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){ok=false}
+let tab='Inicio',q={t:'',p:'',y:'',c:'',s:'',o:'y'};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('No se pudo guardar: almacenamiento lleno o bloqueado')}};
+let tm;function toast(t){const f=$('#fx');f.textContent=t;f.className='show';clearTimeout(tm);tm=setTimeout(()=>f.className='',2800)}
+const seen=f=>D.st[f.id]>1; // "Volver a ver" también cuenta como vista
+const nSeen=()=>F.filter(seen).length,pct=()=>Math.round(nSeen()/F.length*100);
+const sDone=s=>s.e.every((n,t)=>Array.from({length:n},(_,i)=>D.ep[s.id+'-'+t+'-'+i]).every(Boolean));
+const bar=(a,b)=>`<div class="bar"><i style="width:${b?a/b*100:0}%"></i></div>`;
+const btn=(a,id,t,on)=>`<button data-a="${a}" data-id="${id}" class="${on?'on':''}">${t}</button>`;
+const opts=(l,v)=>l.map(([k,t])=>`<option value="${k}" ${k==v?'selected':''}>${t}</option>`).join('');
+const card=f=>`<article class="c ${seen(f)?'v':''}" id="c${f.id}"><div class="po b" style="--h:${(f.p*57+340)%360};${D.img[f.id]?`background-image:url(${D.img[f.id]})`:''}">${D.img[f.id]?'':esc(f.n)}</div><b>${f.n}</b><div class="m">${f.y}, Fase ${f.p}, ${f.m?f.m+' min':'duración sin confirmar'}</div><p class="m">${f.d}</p>
+<div class="row"><select data-st="${f.id}" aria-label="Estado">${opts(ST.map((t,i)=>[i,t]),D.st[f.id]||0)}</select></div><div class="row" style="margin-top:8px">${btn('see',f.id,seen(f)?'✓ Vista':'Marcar vista',seen(f))}${btn('fav',f.id,D.fav[f.id]?'★':'☆')}${btn('add',f.id,'+ Misión')}</div><label class="m">Añadir mi póster <input type="file" accept="image/*" data-img="${f.id}" style="width:100%"></label></article>`;
+function list(){const r=F.filter(f=>f.n.toLowerCase().includes(q.t.toLowerCase())&&(!q.p||f.p==q.p)&&(!q.y||f.y==q.y)&&(!q.c||f.c.includes(q.c))&&(q.s===''||(D.st[f.id]||0)==q.s)).sort((a,b)=>q.o=='o'?a.o-b.o:F.indexOf(a)-F.indexOf(b));
+if(!r.length)return'<p>No hay películas con estos filtros.</p>';
+if(q.o=='o')return`<p class="m">Orden aproximado dentro de la historia. Fantastic Four ocurre en otro universo.</p><div class="grid">${r.map(card).join('')}</div>`;
+return[1,2,3,4,5,6].map(p=>{const a=r.filter(f=>f.p==p),all=F.filter(f=>f.p==p),n=all.filter(seen).length;return a.length?`<div class="ban" style="--h:${(p*57+340)%360}"><h3 style="margin:0">Phase ${p}</h3>${n} de ${all.length} vistas, faltan ${all.length-n}${bar(n,all.length)}</div><div class="grid">${a.map(card).join('')}</div>`:''}).join('')}
+const V={
+Inicio(){const next=D.plan.filter(x=>!seen(F.find(f=>f.id==x.id))||x.re&&!x.done)[0],n=nSeen(),sd=S.filter(sDone).length;
+const A=[['Primer paso',n>=1],['Saga del Infinito',F.filter(f=>f.p<4).every(seen)],['25% del MCU',pct()>=25],['Mitad del camino',pct()>=50],['75%, nivel Avenger',pct()>=75],['Lista para Doomsday',pct()==100],['Magia del caos',['WandaVision'].every(x=>sDone(S.find(s=>s.n==x)))&&F.filter(f=>f.c.includes('W')).every(seen)],['Maratonista de series',sd>=5]];
+return`<div class="grid">${[[n,'Películas vistas'],[F.length-n,'Pendientes'],[sd+'/'+S.length,'Series completadas'],[pct()+'%','Progreso en películas']].map(x=>`<div class="c"><div class="big">${x[0]}</div>${x[1]}</div>`).join('')}</div>${bar(n,F.length)}
+<div class="c"><b>Próxima en tu misión:</b> ${next?F.find(f=>f.id==next.id).n+(next.date?' ('+next.date+')':''):'Añade películas con “+ Misión”.'}<br><b>Días restantes:</b> ${Math.ceil(left()/864e5)}</div>
+<h3>Logros</h3><div class="grid">${A.map(([t,o])=>`<div class="c ${o?'v':''}" style="opacity:${o?1:.45}">${o?'🏆':'🔒'} ${t}</div>`).join('')}</div>
+<h3>Favoritas</h3><div class="grid">${F.filter(f=>D.fav[f.id]).map(card).join('')||'<p class="m">Toca ☆ en una película.</p>'}</div>`},
+Películas(){const u=(k,l,o)=>`<select data-q="${k}" aria-label="${l}">${opts([['',l],...o],q[k])}</select>`;
+return`<div class="row"><input data-q="t" placeholder="Buscar por nombre" value="${esc(q.t)}">${u('p','Fase',[1,2,3,4,5,6].map(x=>[x,'Fase '+x]))}${u('y','Año',[...new Set(F.map(f=>f.y))].map(x=>[x,x]))}${u('c','Personaje',Object.entries(CH).map(([k,v])=>[k,v[0]]))}${u('s','Estado',ST.map((t,i)=>[i,t]))}<select data-q="o">${opts([['y','Orden de estreno'],['o','Orden cronológico']],q.o)}</select></div><div id="list">${list()}</div>`},
+Series(){return`<h3>Series de Marvel Studios</h3><div class="grid">${S.map(s=>`<div class="c ${sDone(s)?'v':''}"><h3 style="margin:0">${s.n}</h3><div class="m">${s.y}</div>${s.e.map((n,t)=>{const k=i=>s.id+'-'+t+'-'+i,w=[...Array(n).keys()].filter(i=>D.ep[k(i)]).length;return`<details data-k="${s.id+t}" ${open[s.id+t]?'open':''}><summary>Temporada ${t+1}: ${w}/${n}</summary><div class="row">${btn('season',s.id+'-'+t,w==n?'Desmarcar temporada':'Temporada vista',w==n)}${[...Array(n).keys()].map(i=>btn('ep',k(i),'E'+(i+1),D.ep[k(i)])).join('')}</div></details>${bar(w,n)}`}).join('')}</div>`).join('')}</div>`},
+Misión(){const done=x=>x.re?x.done:seen(F.find(f=>f.id==x.id)),n=D.plan.filter(done).length;
+return`<div class="ban" style="--h:150"><h3 style="margin:0">Misión: llegar a Doomsday</h3>${n} de ${D.plan.length} objetivos, quedan ${D.plan.length-n}${bar(n,D.plan.length)}</div><div class="row"><select id="pick">${opts(F.map(f=>[f.id,f.n]))}</select>${btn('pick','','Añadir')}${btn('essential','','Cargar ruta esencial')}</div>
+${D.plan.map((x,i)=>{const f=F.find(f=>f.id==x.id);return`<div class="c ${done(x)?'v':''}" style="margin-top:10px"><h3 style="margin:0 0 8px">${i+1}. ${f.n}${x.re?' (repetición)':''}</h3><div class="row"><input type="date" data-date="${i}" value="${x.date||''}">${btn('done',i,done(x)?'✓ Completada':'Completar',done(x))}${btn('up',i,'↑')}${btn('down',i,'↓')}${btn('del',i,'Quitar')}</div><textarea data-note="${i}" placeholder="Mis notas">${esc(x.note||'')}</textarea></div>`}).join('')||'<p>Tu misión está vacía. Carga la ruta esencial o añade una película.</p>'}
+${D.plan.length>1?btn('sort','','Ordenar por fecha'):''}`},
+Personajes(){return`<div class="grid">${Object.entries(CH).sort().sort((a,b)=>(b[0]=='W')-(a[0]=='W')).map(([k,v])=>{const a=F.filter(f=>f.c.includes(k));return`<div class="c" style="${k=='W'?'grid-column:1/-1;border-color:var(--r);background:radial-gradient(circle at 90% 0,#d2202f77,var(--p) 70%)':''}">${k=='W'?'<p class="m">Tu favorita</p>':''}<h3 style="margin:0">${v[0]}</h3><p>${a.map(f=>(seen(f)?'✓ ':'')+f.n).join('<br>')}</p><p class="m">${v[1]}</p>${a.length?btn('char',k,'Ver sus películas'):''}</div>`}).join('')}</div>`}};
+const open={};
+function render(){$('#nav').innerHTML=Object.keys(V).map(k=>btn('tab',k,k,k==tab)).join('');$('#app').innerHTML=(ok?'':'<p>Este navegador no permite guardar: el progreso se perderá al cerrar.</p>')+V[tab]()}
+function add(id){const re=seen(F.find(f=>f.id==id));if(D.plan.some(x=>x.id==id))return toast('Ya está en tu misión');D.plan.push({id,re});toast('Añadida a tu misión')}
+function mark(id,v){const b=pct();D.st[id]=v;if(v==2){const p=pct(),h=[25,50,75,100].find(m=>b<m&&p>=m);toast(h?`¡${h}% del MCU completado!`:'Objetivo completado ✓');setTimeout(()=>$('#c'+id)?.classList.add('pop'),20)}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id}=b.dataset,i=+id;
+if(a=='tab'){tab=id;scrollTo(0,$('#nav').offsetTop)}
+if(a=='see')mark(id,D.st[id]>1?0:2);
+if(a=='fav')D.fav[id]=!D.fav[id];
+if(a=='add')add(id);if(a=='pick')add($('#pick').value);
+if(a=='essential')['The Avengers','Avengers: Infinity War','Avengers: Endgame','Doctor Strange in the Multiverse of Madness','Deadpool & Wolverine','Thunderbolts*','The Fantastic Four: First Steps'].forEach(n=>add(F.find(f=>f.n==n).id));
+if(a=='ep')D.ep[id]=!D.ep[id];
+if(a=='season'){const[s,t]=id.split('-'),n=S.find(x=>x.id==s).e[t],all=[...Array(n).keys()],v=!all.every(j=>D.ep[id+'-'+j]);all.forEach(j=>D.ep[id+'-'+j]=v);if(v)toast('Temporada completada ✓')}
+if(a=='done'){const x=D.plan[i];if(x.re)x.done=!x.done;else mark(x.id,D.st[x.id]>1?0:2)}
+if(a=='up'&&i)[D.plan[i-1],D.plan[i]]=[D.plan[i],D.plan[i-1]];
+if(a=='down'&&i<D.plan.length-1)[D.plan[i+1],D.plan[i]]=[D.plan[i],D.plan[i+1]];
+if(a=='del')D.plan.splice(i,1);
+if(a=='sort')D.plan.sort((x,y)=>(x.date||'9').localeCompare(y.date||'9'));
+if(a=='char'){q={t:'',p:'',y:'',c:id,s:'',o:'y'};tab='Películas'}
+save();render()});
+document.addEventListener('toggle',e=>{const k=e.target.dataset.k;if(k)open[k]=e.target.open},true);
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.note){D.plan[d.note].note=e.target.value;save()}if(d.q=='t'){q.t=e.target.value;$('#list').innerHTML=list()}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(t.id=='tg'){D.tg=t.value;save();tick();render()}
+if(d.st){mark(d.st,+t.value);save();render()}
+if(d.date){D.plan[d.date].date=t.value;save()}
+if(d.q&&d.q!='t'){q[d.q]=t.value;$('#list').innerHTML=list()}
+if(d.img&&t.files[0]){const im=new Image(),u=URL.createObjectURL(t.files[0]);im.onload=()=>{const c=document.createElement('canvas');c.width=240;c.height=360;const s=Math.max(240/im.width,360/im.height);c.getContext('2d').drawImage(im,(240-im.width*s)/2,(360-im.height*s)/2,im.width*s,im.height*s);D.img[d.img]=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);save();render()};im.onerror=()=>toast('No se pudo leer esa imagen');im.src=u}});
+const left=()=>Math.max(0,new Date(D.tg+'T00:00:00')-Date.now());
+function tick(){const s=Math.floor(left()/1000);$('#cd').innerHTML=[[s/86400,'días'],[s/3600%24,'horas'],[s/60%60,'minutos'],[s%60,'segundos']].map(([v,l])=>`<div><b>${String(Math.floor(v)).padStart(2,'0')}</b>${l}</div>`).join('')}
+$('#tg').value=D.tg;tick();setInterval(tick,1000);render();
+</script><style>.po{overflow:hidden}header.has,.ban.has{background-size:cover;background-position:center}.art{display:block;width:calc(100% + 24px);margin:-12px -12px 10px;aspect-ratio:2/3;object-fit:cover}#cfg{max-width:1150px;margin:auto;padding:0 14px 50px}#cfg input,#cfg textarea{width:100%;margin:6px 0}</style>
+<section id="cfg"><h3>Imágenes (TMDB)</h3><input id="key" type="password" placeholder="Pega tu API key o token de TMDB"><button id="load">Cargar imágenes</button><p id="msg" class="m" role="status"></p>
+<h3>Copia de mi progreso</h3><button id="exp">Mostrar mi código</button> <button id="imp">Restaurar este código</button><textarea id="bk" rows="4" placeholder="Aquí aparece o se pega el código"></textarea><p class="m">This product uses the TMDB API but is not endorsed or certified by TMDB.</p></section>
+<script>
+(()=>{const KK='doomsday-tmdb',say=t=>$('#msg').textContent=t;D.tm=D.tm||{};
+const get=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}};
+const url=(p,w)=>p?'https://image.tmdb.org/t/p/'+w+p:'';
+const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');
+const items=[...F.map(f=>({id:f.id,n:f.n,y:f.y,t:'movie'})),...S.map(s=>({id:s.id,n:s.n,y:s.y,t:'tv'})),{id:'doom',n:'Avengers: Doomsday',y:2026,t:'movie'}];
+const byName=n=>items.find(i=>i.n==n);
+const CHART={W:'WandaVision',S:'Doctor Strange',L:'Loki',T:'Thor',I:'Iron Man',C:'Captain America: The First Avenger',P:'Spider-Man: Homecoming',V:'VisionQuest',D:'Avengers: Doomsday',N:'Black Widow',H:'The Incredible Hulk',B:'Black Panther'};
+// carga la primera URL que funcione (póster y, si falla, fondo del mismo título)
+function first(list,done){const u=list.shift();if(!u)return;const i=new Image();i.onload=()=>done(u);i.onerror=()=>first(list,done);i.src=u}
+const poster=(id,fn)=>{const a=D.tm[id];if(a)first([url(a.p,'w342'),url(a.b,'w780')].filter(Boolean),fn)};
+const back=(el,id)=>{const a=D.tm[id];if(a)first([url(a.b,'w1280'),url(a.p,'w780')].filter(Boolean),u=>{el.classList.add('has');el.style.backgroundImage=`linear-gradient(#090a0daa,#090a0ddd),url(${u})`})};
+function decorate(){
+document.querySelectorAll('.po').forEach(el=>{const id=el.parentNode.id.slice(1);if(el.dataset.x||D.img[id])return;el.dataset.x=1;poster(id,u=>{el.style.backgroundImage=`url(${u})`;el.textContent=''})});
+document.querySelectorAll('#app .c h3').forEach(h=>{if(h.dataset.x)return;h.dataset.x=1;const k=Object.keys(CH).find(k=>CH[k][0]==h.textContent),it=byName(k?CHART[k]:h.textContent.replace(/^\d+\. | \(repetición\)/g,''));
+if(it)poster(it.id,u=>{const m=new Image();m.src=u;m.className='art';m.alt=it.n;if(k=='W'){m.style.maxWidth='280px';m.style.margin='0 0 10px'}h.parentNode.prepend(m)})});
+document.querySelectorAll('.ban').forEach(b=>{if(b.dataset.x)return;b.dataset.x=1;const p=b.textContent.match(/Phase (\d)/),f=p?F.find(f=>f.p==p[1]):null;back(b,f?f.id:'doom')})}
+new MutationObserver(decorate).observe($('#app'),{childList:true,subtree:true});
+async function load(){const k=$('#key').value.trim();if(!k)return say('Falta la clave.');try{localStorage.setItem(KK,k)}catch(e){}
+let ok=0,fail=0;say('Cargando…');
+for(const it of items){try{const tok=k.startsWith('eyJ'),q=new URLSearchParams({query:it.n.replace('*','').replace('…',''),[it.t=='tv'?'first_air_date_year':'year']:it.y});if(!tok)q.set('api_key',k);
+const r=await fetch(`https://api.themoviedb.org/3/search/${it.t}?${q}`,tok?{headers:{Authorization:'Bearer '+k}}:{});
+if(r.status==401)return say('TMDB rechazó la clave. Revísala.');
+const list=(await r.json()).results||[],x=list.find(x=>norm(x.title||x.name)==norm(it.n))||list[0];
+if(x&&x.poster_path){D.tm[it.id]={p:x.poster_path,b:x.backdrop_path};ok++}else fail++}
+catch(e){if(!ok)return say('No se pudo conectar con TMDB. En la vista de Claude está bloqueado: abre el archivo descargado o súbelo a un hosting.');fail++}
+say(`Buscando… ${ok+fail}/${items.length}`)}
+save();say(`${ok} títulos encontrados, ${fail} sin resultado.`);render();back($('header'),'doom')}
+$('#load').onclick=load;$('#key').value=get(KK);
+$('#exp').onclick=()=>{$('#bk').value=JSON.stringify({...D,tm:{}});$('#bk').select()};
+$('#imp').onclick=()=>{try{const x=JSON.parse($('#bk').value);if(!x.st||!x.plan)throw 0;Object.assign(D,x,{tm:D.tm});save();$('#tg').value=D.tg;tick();render();toast('Progreso restaurado')}catch(e){toast('Ese código no es válido')}};
+back($('header'),'doom');decorate()})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;900&display=swap" rel="stylesheet">
+<style id="skin">
+:root{--bg:#030504;--p:#0e1412e8;--l:#3a4742;--t:#e6ebe8;--m:#9fada7;--r:#7c1620;--g:#c2a768;--d:#2e9a68}
+body{background:var(--bg)}#bg{position:fixed;inset:0;z-index:-2;background:var(--bg) center/cover;transition:background-image .8s}
+#fog{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 50% 110%,#17694455,transparent 60%),linear-gradient(#030504b0,#030504f0)}
+#fog i{position:absolute;bottom:-10px;width:3px;height:3px;border-radius:50%;background:#7dffbd;box-shadow:0 0 8px #3dff9a;opacity:0;animation:up 14s linear infinite}@keyframes up{15%{opacity:.7}to{transform:translate(30px,-105vh)}}
+h1,h2,h3,.b{font-family:Cinzel,'Bebas Neue',serif;letter-spacing:.06em}h3{color:#d5ddd9}
+header{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-height:320px;background-color:transparent;transition:min-height .6s;overflow:hidden}
+body[data-tab=Inicio] header{min-height:92vh}
+header:before{content:"";position:absolute;width:min(90vw,640px);aspect-ratio:1;top:4%;border-radius:50%;border:2px solid #49d69555;box-shadow:0 0 90px #1f8a5a66,inset 0 0 90px #1f8a5a55;animation:spin 40s linear infinite;border-top-color:var(--g);pointer-events:none}@keyframes spin{to{transform:rotate(360deg)}}
+header>*{position:relative}header h1{font-size:clamp(15px,3vw,24px);letter-spacing:.45em;background:none;color:#b9c4bf}
+header h2{font-weight:900;font-size:clamp(46px,11vw,132px);max-width:9em;background:linear-gradient(#fff 20%,#7f8d87 48%,#eef3f0 55%,#4c5a54);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 24px #2fbf7e88)}
+#cd div{background:linear-gradient(160deg,#26302cdd,#070a09ee);border:1px solid #71827a;border-top:1px solid var(--g);border-radius:2px;box-shadow:inset 0 1px #fff3,0 8px 24px #000}
+#cd b{font-family:Cinzel,serif;font-size:clamp(30px,6vw,52px)}#cd div{width:clamp(74px,19vw,130px)}
+nav{background:#050807ee;justify-content:safe center}button,select,input,textarea{border-radius:3px}
+button.on{background:linear-gradient(#24704e,#103826);border-color:var(--g)}
+.c{border-radius:4px;background:linear-gradient(155deg,#1b2421ee,#090d0cee 55%);box-shadow:inset 0 1px #ffffff14,0 14px 30px #0009}.po,.art{border-radius:3px 3px 0 0}
+.bar i{background:linear-gradient(90deg,#17503a,#4fe0a0,var(--g))}
+.ban{min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;border:1px solid #5d6e66;border-radius:4px;background-color:#0d2419;background-position:center 25%!important}.ban h3{font-size:clamp(40px,9vw,88px);font-weight:900}
+.strip{display:flex;height:150px;margin:14px 0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}.strip img{flex:1;min-width:0;object-fit:cover;transform:skewX(-8deg);border-right:2px solid var(--g)}
+body[data-tab=Inicio] #app>.grid:first-child .c{text-align:center;border:1px solid #2e9a68;clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px)}
+.road{display:flex;overflow-x:auto;padding:18px 0}.road div{flex:1;min-width:105px;text-align:center;border-top:2px solid var(--l);padding-top:16px;position:relative;font-family:Cinzel,serif}.road div:before{content:"";position:absolute;width:18px;height:18px;top:-11px;left:calc(50% - 9px);transform:rotate(45deg);background:#0e1412;border:2px solid var(--m)}.road .ok{border-color:var(--d)}.road .ok:before{background:var(--d);box-shadow:0 0 18px #4fe0a0}.road .end{color:var(--g)}
+.wanda{border:1px solid #e0304a!important;background:radial-gradient(circle at 80% 20%,#c4123966,transparent 55%),linear-gradient(120deg,#2a0610,#0b0306)!important;box-shadow:0 0 45px #c4123966!important;min-height:340px}.wanda h3{color:#ff8b9b}
+.enter{animation:in .7s ease}@keyframes in{from{opacity:0;filter:blur(8px);transform:scale(.98)}}
+#wipe{position:fixed;inset:0;z-index:8;pointer-events:none;background:linear-gradient(105deg,transparent 35%,#48e09a66 50%,transparent 65%);transform:translateX(-100%)}#wipe.go{animation:w .7s ease}@keyframes w{to{transform:translateX(100%)}}
+.spark{position:fixed;z-index:10;width:7px;height:7px;background:var(--g);box-shadow:0 0 10px #4fe0a0;pointer-events:none;transition:transform .7s ease-out,opacity .7s}
+@media(prefers-reduced-motion:reduce){#fog i,#wipe{display:none}}
+</style>
+<script>
+(()=>{const img=(p,w)=>p?`https://image.tmdb.org/t/p/${w}${p}`:'';
+document.body.insertAdjacentHTML('afterbegin','<div id="bg"></div><div id="fog">'+Array.from({length:18},(_,i)=>`<i style="left:${i*5.6}%;animation-delay:${i*7%14}s"></i>`).join('')+'</div><div id="wipe"></div>');
+const strip=ids=>{const a=ids.map(i=>D.tm?.[i]?.p).filter(Boolean);return a.length?`<div class="strip">${a.map(p=>`<img src="${img(p,'w185')}" alt="" onerror="this.remove()">`).join('')}</div>`:''};
+const home=V.Inicio;
+V.Inicio=()=>`<h3>El camino a Doomsday</h3><div class="road">${[1,2,3,4,5,6].map(p=>{const a=F.filter(f=>f.p==p),n=a.filter(seen).length;return`<div class="${n==a.length?'ok':''}">Phase ${p}<br><small>${n}/${a.length}</small></div>`}).join('')}<div class="end">Doomsday</div></div>${strip(['f5','f22','f18','f27','f36','f37'])}<h3>Centro de operaciones</h3>`+home();
+let last;
+function dress(){const changed=last!==tab;document.body.dataset.tab=last=tab;
+const id={Inicio:'doom',Películas:'f22',Series:'s2',Misión:'f18',Personajes:'f5'}[tab],a=D.tm?.[id];
+$('#bg').style.backgroundImage=a?.b?`url(${img(a.b,'w1280')})`:'none';
+if(changed){for(const [el,c] of [[$('#app'),'enter'],[$('#wipe'),'go']]){el.classList.remove(c);void el.offsetWidth;el.classList.add(c)}
+if(tab=='Personajes')$('#app').insertAdjacentHTML('afterbegin',strip(['f27','f15','f22','f5','f38','s0']))}
+else if(tab=='Personajes'&&!$('#app .strip'))$('#app').insertAdjacentHTML('afterbegin',strip(['f27','f15','f22','f5','f38','s0']));
+document.querySelectorAll('#app .c h3').forEach(h=>{if(h.textContent.startsWith('Wanda Maximoff'))h.parentNode.classList.add('wanda')})}
+new MutationObserver(dress).observe($('#app'),{childList:true});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a="see"],[data-a="done"],[data-a="ep"],[data-a="season"]');if(!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+for(let i=0;i<22;i++){const s=document.createElement('i');s.className='spark';s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';document.body.append(s);const g=i/22*6.28;requestAnimationFrame(()=>requestAnimationFrame(()=>{s.style.transform=`translate(${Math.cos(g)*90}px,${Math.sin(g)*90}px) rotate(200deg)`;s.style.opacity=0}));setTimeout(()=>s.remove(),900)}},true);
+render()})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style id="type">
+body,button,select,input,textarea{font-family:Inter,system-ui,sans-serif}
+body{font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.b,.big,#cd b,.road div{font-family:Cinzel,Georgia,serif;font-weight:700}
+header h1{font-family:Inter,system-ui,sans-serif;font-weight:500;letter-spacing:.55em;padding-left:.55em}
+header h2{font-weight:900;letter-spacing:.02em;line-height:.98;text-wrap:balance}
+header p{font-size:18px;font-weight:400;letter-spacing:.06em}
+h3{font-size:clamp(24px,3.6vw,34px);line-height:1.15;letter-spacing:.03em;margin:36px 0 16px;text-wrap:balance}
+.c h3{font-size:21px;line-height:1.25}
+.ban h3{font-size:clamp(40px,8vw,80px);font-weight:900;letter-spacing:.05em}
+.c>b{display:block;font-size:17px;font-weight:700;line-height:1.3;margin-bottom:4px}
+.po.b{font-size:28px;line-height:1.15}
+.m{font-size:14px;line-height:1.55}
+.big{font-size:44px;font-variant-numeric:lining-nums}
+button,select{font-size:14px;font-weight:600;letter-spacing:.01em}
+nav button{letter-spacing:.06em}
+#cd div{font-size:13px;font-weight:500}
+#cd b{font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.road div{font-size:14px;letter-spacing:.04em}
+.road small{font-family:Inter,system-ui,sans-serif;font-weight:500}
+</style>
+</body></html>
